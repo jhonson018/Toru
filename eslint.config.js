@@ -6,6 +6,13 @@ module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'supabase/**', 'coverage/*'],
+    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'legacy/**', 'coverage/*'],
+  },
+  {
+    // React Three Fiber usa atributos que no son de HTML (position, args, intensity).
+    files: ['src/hangar/**/*.{ts,tsx}'],
+    rules: {
+      'react/no-unknown-property': 'off',
+    },
   },
 ]);

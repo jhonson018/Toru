@@ -68,7 +68,7 @@ const FICHAS: Ficha[] = [
     'VENCEJO',
     'T-02',
     2,
-    1300,
+    1380,
     3000,
     'BAH-02',
     '#F4F7FB',
@@ -393,10 +393,10 @@ function misiones(): Mision[] {
     {
       id: 'm4',
       codigo: 'M-04',
-      nombre: 'Calibrar sensores de la bahía',
-      objetivo: 'Dejar el enlace de sensores por debajo de 8 ms antes del ensayo.',
+      nombre: 'Fondo app hangar',
+      objetivo: 'Entregar versiones móvil y escritorio con overlay.',
       prioridad: 'baja',
-      limite: '2026-12-02T12:00:00',
+      limite: '2026-12-02T17:00:00',
       creadaEn: '2026-11-21T10:00:00',
       cerradaEn: null,
       notas: 'El sensor de la grúa marca un pico al mediodía. Anotarlo.',
@@ -413,10 +413,10 @@ function misiones(): Mision[] {
     {
       id: 'm5',
       codigo: 'M-05',
-      nombre: 'Informe de vuelo de la semana',
-      objetivo: 'Cerrar el parte semanal antes del relevo de la tarde.',
-      prioridad: 'alta',
-      limite: '2026-11-23T20:00:00',
+      nombre: 'Brief cafetería',
+      objetivo: 'Reunión y moodboard de identidad visual.',
+      prioridad: 'baja',
+      limite: '2026-12-04T09:00:00',
       creadaEn: '2026-11-23T08:00:00',
       cerradaEn: null,
       notas: 'Incluir el ensayo de enlace. Sin opiniones, solo cifras.',
@@ -487,13 +487,17 @@ function armas(): Arma[] {
 const AJUSTES_INICIALES: Ajustes = {
   // La lámina de ajustes enseña el control al 120 %.
   // El valor de arranque es 100 % para que el resto de pantallas quepa como en el diseño.
+  // La lámina 11 pinta «texto grande» y «reducir efectos» en ON.
+  // Arrancar así apagaría las animaciones del resto de láminas, que son
+  // el diseño con efectos. El interruptor existe y se guarda; el arranque
+  // deja los efectos visibles. La escala 1,2 es el 120 % del slider.
   textoGrande: false,
-  escalaTexto: 1,
+  escalaTexto: 1.2,
   altoContraste: false,
   reducirEfectos: false,
   lectorPantalla: true,
   vibracion: true,
-  intensidad: 0.55,
+  intensidad: 0.45,
   sonidos: true,
   volumen: 0.7,
 };

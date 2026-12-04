@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { tocar } from '@/feedback/retro';
+import { Glitch } from '@/ui/Glitch';
 import { useCabina } from '@/store/useCabina';
 import { useToruFonts } from '@/theme/fuentes';
 import { useReduceDelSistema } from '@/theme/sistema';
@@ -77,10 +78,11 @@ function Marco() {
     <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center' }}>
       <View style={{ flex: 1, width: '100%', maxWidth: 480, backgroundColor: tema.colores.fondo }}>
         <StatusBar style="light" />
+        <Glitch activo={!tema.reducirEfectos} ruta={ruta} />
         <Stack
           screenOptions={{
             headerShown: false,
-            animation: tema.reducirEfectos ? 'none' : 'fade',
+            animation: 'none',
             contentStyle: { backgroundColor: tema.colores.fondo },
           }}
         >
@@ -92,6 +94,7 @@ function Marco() {
           <Stack.Screen name="arsenal" />
           <Stack.Screen name="tema" />
           <Stack.Screen name="ajustes" />
+          <Stack.Screen name="vista-previa" />
         </Stack>
       </View>
     </View>

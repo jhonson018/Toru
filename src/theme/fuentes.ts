@@ -10,8 +10,10 @@ import { useFonts } from 'expo-font';
  */
 export function useToruFonts(): boolean {
   const [cargadas, error] = useFonts({
+    Orbitron_500Medium: require('@expo-google-fonts/orbitron/500Medium/Orbitron_500Medium.ttf'),
     Orbitron_700Bold: require('@expo-google-fonts/orbitron/700Bold/Orbitron_700Bold.ttf'),
     Orbitron_800ExtraBold: require('@expo-google-fonts/orbitron/800ExtraBold/Orbitron_800ExtraBold.ttf'),
+    Rajdhani_400Regular: require('@expo-google-fonts/rajdhani/400Regular/Rajdhani_400Regular.ttf'),
     Rajdhani_500Medium: require('@expo-google-fonts/rajdhani/500Medium/Rajdhani_500Medium.ttf'),
     Rajdhani_600SemiBold: require('@expo-google-fonts/rajdhani/600SemiBold/Rajdhani_600SemiBold.ttf'),
     Rajdhani_700Bold: require('@expo-google-fonts/rajdhani/700Bold/Rajdhani_700Bold.ttf'),

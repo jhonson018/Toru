@@ -1,4 +1,5 @@
 import { AccessibilityInfo, Platform } from 'react-native';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 
 import type { Ajustes } from '@/data/tipos';
@@ -54,6 +55,42 @@ const FRASES: Record<EventoSonido, string> = {
   racha: 'Racha al día',
   error: 'No se puede hacer',
 };
+
+const ARCHIVO: Partial<Record<EventoSonido, number>> = {
+  toque: require('../../assets/sounds/tap.m4a'),
+  carrusel: require('../../assets/sounds/swipe.m4a'),
+  pantalla: require('../../assets/sounds/whoosh.m4a'),
+  desplegar: require('../../assets/sounds/blip.m4a'),
+  completada: require('../../assets/sounds/fanfare.m4a'),
+  lock: require('../../assets/sounds/lock.m4a'),
+  ensamble: require('../../assets/sounds/servo.m4a'),
+  comparar: require('../../assets/sounds/compare.m4a'),
+  sube: require('../../assets/sounds/ticks.m4a'),
+  baja: require('../../assets/sounds/swish.m4a'),
+  tema: require('../../assets/sounds/chime.m4a'),
+  racha: require('../../assets/sounds/chime.m4a'),
+  error: require('../../assets/sounds/error.m4a'),
+};
+
+const jugadores = new Map<EventoSonido, AudioPlayer>();
+
+function reproducirArchivo(evento: EventoSonido, volumen: number): boolean {
+  const fuente = ARCHIVO[evento];
+  if (fuente == null) return false;
+  try {
+    let jugador = jugadores.get(evento);
+    if (!jugador) {
+      jugador = createAudioPlayer(fuente);
+      jugadores.set(evento, jugador);
+    }
+    jugador.volume = Math.min(1, volumen);
+    void jugador.seekTo(0);
+    jugador.play();
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 let audio: AudioContext | null = null;
 
@@ -196,10 +233,13 @@ export function tocar(evento: EventoSonido, detalle?: { xp?: number }) {
 
   const callar = ajustes.reducirEfectos && SE_APAGA_CON_REDUCIR.includes(evento);
   if (ajustes.sonidos && ajustes.volumen > 0 && !callar) {
-    try {
-      sintetizar(evento, ajustes.volumen);
-    } catch {
-      // Si el navegador bloquea el audio, la misión se guarda igual.
+    const sono = reproducirArchivo(evento, ajustes.volumen);
+    if (!sono) {
+      try {
+        sintetizar(evento, ajustes.volumen);
+      } catch {
+        // Si el navegador bloquea el audio, la misión se guarda igual.
+      }
     }
   }
 

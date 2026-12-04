@@ -8,19 +8,18 @@ No hay pantalla de acceso. Al abrir entras en la cabina con datos de práctica.
 
 ## Stack, y por qué
 
-| Pieza                                   | Para qué                                           | Por qué esta                                                                      |
-| --------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Expo SDK 58 + React Native + TypeScript | La app en iOS, Android y web                       | Un solo código. Expo Go sirve para verla en el teléfono sin compilar.             |
-| Expo Router                             | Las pantallas y la URL                             | Cada archivo de `app/` es una ruta. Se ve la navegación en el árbol de carpetas.  |
-| Zustand                                 | El estado de la cabina                             | Un objeto y funciones. Más fácil de seguir que una caché de servidor.             |
-| React Three Fiber + drei                | El visor 3D del hangar                             | El mecha se describe con componentes. En web usa drei; en el teléfono, `expo-gl`. |
-| Reanimated                              | El barrido del fondo y el check de misión cumplida | Animaciones que no van a trompicones.                                             |
-| Supabase (fase 2)                       | Guardar de verdad                                  | Hoy solo hay un cliente vacío y un contrato. Los datos viven en memoria.          |
+| Pieza                                   | Para qué                                        | Por qué esta                                                                     |
+| --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| Expo SDK 58 + React Native + TypeScript | La app en iOS, Android y web                    | Un solo código. Expo Go sirve para verla en el teléfono sin compilar.            |
+| Expo Router                             | Las pantallas y la URL                          | Cada archivo de `app/` es una ruta. Se ve la navegación en el árbol de carpetas. |
+| Zustand                                 | El estado de la cabina                          | Un objeto y funciones. Más fácil de seguir que una caché de servidor.            |
+| React Three Fiber + drei                | Visor 3D de reserva, detrás de `HangarView`     | Sigue aislado para poder cambiarlo por Unity. Las pantallas ven la foto WebP.    |
+| SVG + fase de 5 s                       | Fondo animado (rejilla, estrellas, túnel, LEDs) | La spec admite SVG o Skia. Los MP4 del paquete son solo vista previa.            |
+| expo-image                              | Fotos del mecha, armas y ensamble               | Conservan el alfa. El tema no las tinta.                                         |
+| expo-audio + expo-haptics               | Los 16 sonidos y la vibración                   | Los `.m4a` están en `assets/sounds`.                                             |
+| Supabase (fase 2)                       | Guardar de verdad                               | Hoy solo hay un cliente vacío y un contrato. Los datos viven en memoria.         |
 
-Huecos dejados a propósito, con el sitio donde enchufarlos:
-
-- **Rive**, para la animación de ensamble (pantalla de unidad) y, si quieres, el túnel de anillos. El hueco del túnel es `src/components/TunelAnillos.tsx`.
-- **Skia**, para el fondo completo: partículas, estrellas, código que cae. Hoy el fondo es una rejilla y un barrido con Reanimated. La spec está en `docs/especificaciones/FONDOS_ANIMADOS.md`.
+El fondo y el túnel se dibujan en `src/ui/FondoVivo.tsx` y `src/ui/Tunel.tsx`. El ensamble de 21 piezas usa los stills `C` y `P` en `src/ui/pantallas/Ensamble.tsx`. La spec completa está en `docs/diseno/`.
 
 ## Instalar y ejecutar
 
@@ -78,15 +77,16 @@ app/                 Rutas. Un archivo, una pantalla. Poca lógica.
   mision/[id]/       Completada y editar. [id] es el hueco de la URL.
   unidad/[id]/       Ficha de una unidad.
   editor, arsenal, tema, ajustes
-src/components/      Botón, panel, texto, fondo. Sirven en varias pantallas.
+src/ui/              Lienzo 390×844, fondo, cromo y las 16 pantallas de la lámina v16.1.
+src/components/      Piezas de la cabina anterior. Siguen en el repo; las pantallas nuevas no las usan.
 src/features/        Una carpeta por zona: misiones, unidades, perfil, ajustes.
 src/hangar/          El visor 3D. Las pantallas solo conocen HangarView.
 src/theme/           Tokens, seis temas, fuentes.
 src/data/            Formas, semilla, contrato y mock. El stub de Supabase.
 src/store/           Zustand: lo que la cabina recuerda ahora mismo.
 src/feedback/        Vibración y sonidos.
-assets/              Icono, splash y el fondo de la versión anterior.
-docs/                Láminas de referencia y las specs de sonido y fondos.
+assets/              Iconos SVG, mecha WebP, sonidos, parámetros de fondo y capturas de referencia.
+docs/diseno/         La spec v16 en 8 partes. Los números de ahí mandan.
 legacy/              La app del 23 nov 2026. No se compila. Ver más abajo.
 ```
 
@@ -109,20 +109,21 @@ Al recargar el navegador, el mock vuelve a nacer de la semilla. No hay base de d
 
 ## Pantallas
 
-| Ruta                      | Qué es                                                           |
-| ------------------------- | ---------------------------------------------------------------- |
-| `/`                       | Inicio. Visor de la unidad, una misión, completadas, racha y XP. |
-| `/misiones`               | Carrusel. Checks, completar y editar.                            |
-| `/nueva`                  | Formulario. La recompensa de XP se calcula, no se teclea.        |
-| `/hangar`                 | Unidades, barra de XP del hangar y visor 3D.                     |
-| `/perfil`                 | Nivel, calendario de noviembre y insignias.                      |
-| `/mision/[id]/completada` | Informe de cierre.                                               |
-| `/mision/[id]/editar`     | El mismo formulario, con datos ya guardados.                     |
-| `/unidad/[id]`            | Ficha y los cuatro pasos de ensamble.                            |
-| `/editor`                 | Ranuras, variantes, comparar y aplicar.                          |
-| `/arsenal`                | Armas filtradas por unidad.                                      |
-| `/tema`                   | Seis temas, con vista previa antes de aplicar.                   |
-| `/ajustes`                | Texto, contraste, reducir efectos, vibración y sonido.           |
+| Ruta                      | Qué es                                                                     |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `/`                       | Inicio. Visor de la unidad, una misión, completadas, racha y XP.           |
+| `/misiones`               | Carrusel. Checks, completar y editar.                                      |
+| `/nueva`                  | Formulario. La recompensa de XP se calcula, no se teclea.                  |
+| `/hangar`                 | Diez bahías. La foto de la unidad, no una caja.                            |
+| `/perfil`                 | Nivel, calendario de noviembre y insignias.                                |
+| `/mision/[id]/completada` | Informe de cierre.                                                         |
+| `/mision/[id]/editar`     | El mismo formulario, con datos ya guardados.                               |
+| `/unidad/[id]`            | Ficha y los cuatro pasos de ensamble.                                      |
+| `/editor`                 | Ranuras, variantes, comparar y aplicar.                                    |
+| `/arsenal`                | Armas filtradas por unidad.                                                |
+| `/tema`                   | Seis temas. Mantener pulsado abre la vista previa.                         |
+| `/vista-previa`           | 09b. Inicio en tema ORO, con la barra INICIO · MISIONES · HANGAR · PERFIL. |
+| `/ajustes`                | Texto, contraste, reducir efectos, vibración y sonido.                     |
 
 El reloj de la demo está fijo en el 23 de noviembre de 2026, para que las cuentas atrás coincidan con las láminas. Está en `src/data/fechas.ts` (`AHORA_DEMO`).
 
@@ -160,11 +161,11 @@ El paso a paso para un `.glb` o para Unity (`react-unity-webgl` en web, `@azesmw
 
 ## Roadmap
 
-**Fase 1. Esta.** Interfaz con datos de práctica, navegación, visor de cajas, temas y ajustes. Es el código de ahora.
+**Fase 1. Esta.** Interfaz v16.1 con datos de práctica, las 16 pantallas, fondo animado, ensamble de 21 piezas, temas y ajustes. El visor 3D queda detrás de `HangarView` (`motor: 'webgl'`) por si más adelante entra Unity.
 
 **Fase 2. Supabase.** Implementar `src/data/supabase.ts` (hoy lanza un error claro si lo activas) y cambiar la línea de `src/data/index.ts` para usarlo. El SQL de la versión anterior, con tablas y reglas, está en `legacy/supabase` como mapa, no como contrato cerrado: aquella app tenía cuentas y equipos, y esta cabina no pide login. Copia `.env.example` a `.env`. No pongas la clave `service_role` en la app.
 
-**Fase 3. Hangar pulido.** Modelo propio (GLB) o más piezas en `Mecha.tsx`. Ensamble con Rive en la pantalla de unidad. Fondo con Skia según `docs/especificaciones/FONDOS_ANIMADOS.md`. Sonido sintetizado también en nativo (hoy la web sintetiza y el teléfono vibra).
+**Fase 3. Hangar 3D o Unity.** El mecha de las pantallas ya es la foto real. El visor de cajas sigue en `src/hangar` para sustituirlo por un GLB o por Unity sin mover las rutas.
 
 **Fase 4. Unity, si hace falta.** Sustituir el lienzo por el puente descrito en `src/hangar/README.md`. Pide un development build. Expo Go se queda corto ahí.
 

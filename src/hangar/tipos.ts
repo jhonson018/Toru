@@ -43,4 +43,9 @@ export type HangarViewProps = {
   onPartPress?: (partId: string) => void;
   /** Se llama una vez, cuando el primer fotograma ya se dibujó. */
   onReady?: () => void;
+  /**
+   * `foto` usa el WebP de la unidad (lo que se ve en la lámina).
+   * `webgl` abre el visor de cajas, el que se sustituirá por Unity.
+   */
+  motor?: 'foto' | 'webgl';
 };

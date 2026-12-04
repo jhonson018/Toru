@@ -1,8 +1,10 @@
+import { Image } from 'expo-image';
 import { Component, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { LienzoHangar } from '@/hangar/LienzoHangar';
 import type { HangarViewProps } from '@/hangar/tipos';
+import { FOTOS } from '@/ui/mecha';
 
 /**
  * Única puerta al 3D.
@@ -42,16 +44,30 @@ function Reserva({ color }: { color: string }) {
   );
 }
 
+/**
+ * Puerta única al mecha.
+ *
+ * Por defecto enseña la foto WebP (con alfa) de la unidad. El color del
+ * tema no se aplica: `themeColor` solo lo usa el visor 3D de reserva.
+ * Ese visor sigue aquí para poder cambiarlo por Unity sin tocar las pantallas.
+ */
 export function HangarView(props: HangarViewProps) {
   const alto = props.altura ?? 220;
+  const foto = FOTOS[props.unitId]?.heroe ?? FOTOS.halcon.heroe;
+  const usarFoto = props.motor !== 'webgl';
+
   return (
     <View
       style={{ height: alto, width: '100%' }}
       accessibilityLabel={`Visor de la unidad ${props.unitId}`}
     >
-      <LimiteWebGL reserva={<Reserva color={props.themeColor} />}>
-        <LienzoHangar {...props} />
-      </LimiteWebGL>
+      {usarFoto ? (
+        <Image source={foto} style={{ width: '100%', height: '100%' }} contentFit="contain" />
+      ) : (
+        <LimiteWebGL reserva={<Reserva color={props.themeColor} />}>
+          <LienzoHangar {...props} />
+        </LimiteWebGL>
+      )}
     </View>
   );
 }

@@ -23,8 +23,10 @@ export const radio = {
 
 /** Nombres que registra `fuentes.ts` al cargar los archivos. */
 export const familias = {
+  displayMedia: 'Orbitron_500Medium',
   display: 'Orbitron_700Bold',
   displayFuerte: 'Orbitron_800ExtraBold',
+  cuerpoRegular: 'Rajdhani_400Regular',
   cuerpo: 'Rajdhani_500Medium',
   cuerpoFuerte: 'Rajdhani_600SemiBold',
   cuerpoNegrita: 'Rajdhani_700Bold',

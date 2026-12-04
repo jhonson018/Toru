@@ -254,7 +254,7 @@ export function PantallaUnidad() {
         clip={{ x: 0, y: 139.8, w: 390, h: 520 }}
         agujero={25.1}
       />
-      <Volver texto="HANGAR" cromo={c} onPress={() => router.back()} />
+      <Volver texto="HANGAR" cromo={c} onPress={() => router.push('/hangar')} />
       <Linea x={377} y={66} familia="T800" tam={15} ls={1} color={c.texto} align="end">
         YJ-07 HALCÓN
       </Linea>
@@ -474,7 +474,7 @@ export function PantallaEditor() {
         clip={{ x: 4.9, y: 59.6, w: 385, h: 400 }}
         agujero={19.3}
       />
-      <Volver texto="UNIDAD" cromo={c} onPress={() => router.back()} />
+      <Volver texto="UNIDAD" cromo={c} onPress={() => router.push('/unidad/halcon')} />
       <Linea x={377} y={66} familia="T800" tam={13} ls={1} color={c.texto} align="end">
         EDITOR DE PIEZAS
       </Linea>
@@ -798,7 +798,7 @@ export function PantallaArsenal() {
   const armas = carmesi ? ARMAS_CARMESI : ARMAS_PLACA;
   return (
     <Lienzo id={carmesi ? '08b' : '08'} mfd={8} ocultarNav>
-      <Volver texto="UNIDAD" cromo={c} onPress={() => router.back()} />
+      <Volver texto="UNIDAD" cromo={c} onPress={() => router.push('/unidad/halcon')} />
       <Linea x={377} y={66} familia="T800" tam={15} ls={1.5} color={c.texto} align="end">
         ARSENAL
       </Linea>
@@ -968,7 +968,7 @@ export function PantallaTema() {
   const ficha = PALETA[elegido];
   return (
     <Lienzo id="09" mfd={9} ocultarNav>
-      <Volver texto="PERFIL" cromo={c} onPress={() => router.back()} />
+      <Volver texto="PERFIL" cromo={c} onPress={() => router.push('/perfil')} />
       <Linea x={377} y={66} familia="T800" tam={13} ls={1} color={c.texto} align="end">
         TEMA DE PANTALLAS
       </Linea>
@@ -1463,7 +1463,7 @@ export function PantallaAjustes() {
 
   return (
     <Lienzo id="11" mfd={11} ocultarNav>
-      <Volver texto="PERFIL" cromo={c} onPress={() => router.back()} />
+      <Volver texto="PERFIL" cromo={c} onPress={() => router.push('/perfil')} />
       <Linea x={377} y={66} familia="T800" tam={15} ls={1.5} color={c.texto} align="end">
         AJUSTES
       </Linea>

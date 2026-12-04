@@ -1,8 +1,28 @@
-import { Circle, G, Line, Rect, Svg, Text as TextoSvg } from 'react-native-svg';
+import {
+  Circle,
+  Ellipse,
+  G,
+  Line,
+  Path,
+  Polygon,
+  Rect,
+  Svg,
+  Text as TextoSvg,
+} from 'react-native-svg';
 
 import type { Cromo } from '@/theme/paleta';
 import { estrellasDe, type IdFondo } from '@/ui/estrellas';
+import flujoData from '@/ui/extraido/flujo.json';
+import matrizData from '@/ui/extraido/matriz.json';
 import { usePhi } from '@/ui/fase';
+
+/**
+ * Textos y máscara sacados de los SVG de v16 (grupo Flujo_codigo y Matriz_puntos).
+ * El rol sirve para recolorear cuando el tema no es el de esa lámina.
+ */
+type LineaCodigo = { y: number; t: string; fill: string; rol: number };
+const FLUJO = flujoData as Record<string, LineaCodigo[]>;
+const MATRIZ = matrizData.d;
 
 /**
  * Fondo animado de la cabina.
@@ -50,13 +70,21 @@ const ASTROS: Partial<Record<IdFondo, Astro>> = {
   v11: { planeta: [40, 140, 90] },
 };
 
-const OSCUROS = new Set(['04', '07', '08', '08b', '09', '10', '11']);
+/** La lámina de origen de cada fondo. Si el tema activo es otro, se remapea el rol. */
+const ORIGEN: Partial<Record<IdFondo, Cromo['id']>> = {
+  v8: 'hielo',
+  v9: 'ambar',
+  v10: 'oliva',
+  v11: 'violeta',
+  v12: 'oro',
+};
 
-function colorCodigo(id: IdFondo, cromo: Cromo): string {
-  if (cromo.id !== 'visor') return cromo.flujo;
-  if (id === '09b') return '#ADA172';
-  if (OSCUROS.has(id)) return '#2F4572';
-  return '#5A7BB0';
+function colorCodigo(linea: LineaCodigo, cromo: Cromo, id: IdFondo): string {
+  if (cromo.id === (ORIGEN[id] ?? 'visor')) return linea.fill;
+  if (linea.rol === 3) return cromo.magenta;
+  if (linea.rol === 2) return cromo.ambar;
+  if (linea.rol === 1) return cromo.flujo;
+  return cromo.codigoGris;
 }
 
 function opacidadMatriz(id: IdFondo): number {
@@ -91,63 +119,9 @@ const POLVO: Polvo[] = (() => {
   }));
 })();
 
-/**
- * La máscara exacta de Matriz_puntos no venía en el paquete (estaba en el SVG).
- * Esta retícula de paso 12 pt es el mismo paso de la spec; el recorte fino queda anotado.
- */
-const MATRIZ: [number, number][] = (() => {
-  const puntos: [number, number][] = [];
-  let n = 0;
-  for (let y = 8.2; y < 830 && puntos.length < 666; y += 12) {
-    for (let x = 8.2; x < 390 && puntos.length < 666; x += 12) {
-      n += 1;
-      if ((n * 17) % 10 < 3) puntos.push([x, y]);
-    }
-  }
-  return puntos;
-})();
-
 const FASES_LED = [0.12, 0.41, 0.77, 0.23, 0.58, 0.9, 0.33, 0.66, 0.08, 0.51, 0.84, 0.27, 0.63];
 
-function lineasHex(id: string): string[] {
-  // El texto exacto de Flujo_codigo vivía en el SVG, que no está en el paquete.
-  // El ciclo (12 líneas, paso 9 pt, desplazamiento 108·φ) sí está definido.
-  let s = 0;
-  for (const ch of id) s = (s * 33 + ch.charCodeAt(0)) >>> 0;
-  return Array.from({ length: 12 }, (_, i) => {
-    s = (Math.imul(s, 1664525) + 1013904223 + i) >>> 0;
-    return (s & 0xffff).toString(16).toUpperCase().padStart(4, '0');
-  });
-}
-
-const PANTALLAS_HEX = [
-  '01',
-  '02',
-  '02b',
-  '02c',
-  '02d',
-  '03',
-  '04',
-  '05',
-  '06',
-  '07',
-  '08',
-  '08b',
-  '09',
-  '09b',
-  '10',
-  '11',
-  'v7',
-  'v8',
-  'v9',
-  'v10',
-  'v11',
-  'v12',
-] as const;
-
-const HEX: Record<string, string[]> = Object.fromEntries(
-  PANTALLAS_HEX.map((pantalla) => [pantalla, lineasHex(pantalla)]),
-);
+const TRAMA = ['#FF2E88', '#FF456C', '#FF5C50', '#FF7333', '#FF8E30', '#FFAB36', '#FFC83D'];
 
 type Props = {
   id: IdFondo;
@@ -167,7 +141,7 @@ export function FondoVivo({ id, cromo, reducir, destello }: Props) {
   const paralajeY = reducir ? 0 : 1.6 * Math.sin(Math.PI * 2 * phi + 1);
   const pulso = 0.72 + 0.28 * Math.sin(Math.PI * 2 * phi);
   const respirar = 0.03 + 0.015 * Math.sin(Math.PI * 2 * phi);
-  const lineas = HEX[id] ?? lineasHex(id);
+  const lineas = FLUJO[id] ?? FLUJO['01'];
   const offsetCodigo = reducir ? 0 : 108 * phi;
   const barridoY = (phi * 1.25 - 0.12) * 844;
   const colorLed = cromo.id === 'oro' ? cromo.c1 : cromo.c2;
@@ -266,21 +240,68 @@ export function FondoVivo({ id, cromo, reducir, destello }: Props) {
           opacity={0.4}
           transform={`translate(${astro.colonia.x + paralajeX} ${astro.colonia.y + paralajeY}) rotate(${astro.colonia.rot}) scale(${astro.colonia.escala})`}
         >
-          {/* Forma interna de Colonia_espacial: no definida en el paquete. Silueta de módulos. */}
-          <Rect x={-40} y={-8} width={80} height={16} fill={cromo.linea2} />
-          <Rect x={-8} y={-28} width={16} height={56} fill={cromo.apagado} />
-          <Circle cx={0} cy={0} r={10} fill={cromo.c1} opacity={0.8} />
+          {/* Forma de Colonia_espacial, copiada del SVG de 01. */}
+          <Rect
+            x={-40}
+            y={-6}
+            width={80}
+            height={12}
+            fill="#0B1428"
+            stroke="#6F86A8"
+            strokeWidth={0.6}
+          />
+          <Ellipse
+            cx={-40}
+            cy={0}
+            rx={2.5}
+            ry={6}
+            fill="#0B1428"
+            stroke="#6F86A8"
+            strokeWidth={0.6}
+          />
+          <Ellipse
+            cx={40}
+            cy={0}
+            rx={2.5}
+            ry={6}
+            fill="#1A2A48"
+            stroke="#6F86A8"
+            strokeWidth={0.6}
+          />
+          <Path d="M-36 -2H36M-36 2H36" stroke="#36D6FF" strokeWidth={0.5} opacity={0.6} />
+          <Path
+            d="M-30 -6L-34 -18H-10L-14 -6M-30 6L-34 18H-10L-14 6"
+            fill="none"
+            stroke="#6F86A8"
+            strokeWidth={0.5}
+          />
+          <Path d="M40 0H54" stroke="#6F86A8" strokeWidth={0.5} />
+          <Circle cx={54} cy={0} r={1.4} fill="#FF7A2B" />
         </G>
       ) : null}
 
-      <G opacity={opacidadMatriz(id) * (reducir ? 1 : pulso)}>
-        {MATRIZ.map(([x, y]) => (
-          <Rect key={`m${x}-${y}`} x={x} y={y} width={1.6} height={1.6} fill="#FFFFFF" />
-        ))}
-      </G>
+      <Path d={MATRIZ} fill="#FFFFFF" opacity={opacidadMatriz(id) * (reducir ? 1 : pulso)} />
 
       <G opacity={reducir ? 1 : pulso}>
-        <Rect x={-40} y={780} width={70} height={70} fill="#070F22" transform="rotate(45 10 830)" />
+        <Polygon
+          points="10,760 80,830 10,900 -60,830"
+          fill="#070F22"
+          stroke="#1C3360"
+          strokeWidth={0.8}
+        />
+        <Polygon
+          points="10,780 60,830 10,880 -40,830"
+          fill="#0A162E"
+          stroke="#1C3360"
+          strokeWidth={0.8}
+        />
+        <Polygon
+          points="10,798 42,830 10,862 -22,830"
+          fill="#0E1E3C"
+          stroke="#1C3360"
+          strokeWidth={0.8}
+        />
+        <Polygon points="10,816.56 23.44,830 10,843.44 -3.44,830" fill={cromo.accent[1]} />
       </G>
 
       {reducir
@@ -306,28 +327,55 @@ export function FondoVivo({ id, cromo, reducir, destello }: Props) {
       )}
 
       <G>
-        {lineas.map((texto, indice) => {
-          const y = 105.8 + indice * 9 - (offsetCodigo % 108);
-          const y2 = y + 108;
-          const visibles = [y, y2].filter((linea) => linea > 90 && linea < 736);
-          return visibles.map((lineaY) => {
-            const borde = Math.min(lineaY - 98, 736 - lineaY);
-            const fade = Math.min(1, borde / 36);
-            return (
-              <TextoCodigo
-                key={`${texto}-${lineaY}`}
-                x={7}
-                y={lineaY}
-                fill={colorCodigo(id, cromo)}
-                fontSize={5.8}
-                opacity={fade}
-              >
-                {texto}
-              </TextoCodigo>
-            );
-          });
+        {lineas.map((linea, indice) => {
+          const alto = lineas.length * 9;
+          const yBase = linea.y - (offsetCodigo % alto);
+          const y = yBase < 90 ? yBase + alto : yBase;
+          if (y < 90 || y > 748) return null;
+          const borde = Math.min(y - 98, 736 - y);
+          const fade = Math.min(1, Math.max(0, borde / 36));
+          return (
+            <TextoCodigo
+              key={`${linea.t}-${indice}`}
+              x={7}
+              y={y}
+              fill={colorCodigo(linea, cromo, id)}
+              fontSize={5.8}
+              opacity={fade}
+            >
+              {linea.t}
+            </TextoCodigo>
+          );
         })}
       </G>
+
+      {Array.from({ length: 74 }, (_, i) => {
+        const y = 134.4 + i * 8;
+        const largo = i % 5 === 0 ? 7 : 3;
+        return (
+          <Line
+            key={`cinta${i}`}
+            x1={388}
+            y1={y}
+            x2={388 - largo}
+            y2={y}
+            stroke="#4E6C9E"
+            strokeWidth={0.8}
+            opacity={0.7}
+          />
+        );
+      })}
+      {TRAMA.map((color, i) => (
+        <Line
+          key={`trama${i}`}
+          x1={330 + i * 4}
+          y1={821}
+          x2={333.5 + i * 4}
+          y2={816}
+          stroke={color}
+          strokeWidth={1.5}
+        />
+      ))}
 
       {Array.from({ length: 13 }, (_, i) => {
         const derecha = i < 9;

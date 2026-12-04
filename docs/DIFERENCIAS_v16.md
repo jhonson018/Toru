@@ -23,18 +23,27 @@ Esa cabina tenía rutas, store, seis temas a medias y un mecha de cajas. La lám
 | Ajustes     | Reducir efectos, alto contraste, texto                                | Interruptores sin el fondo de la spec    | Pantalla 11. Alto contraste deja el fondo en `#000000`                                                            |
 | Login       | No hay                                                                | Ya no había (estaba en `legacy/`)        | Sigue sin haber                                                                                                   |
 
-## Qué no está al píxel, y por qué
+## Sacado de los SVG (segunda pasada)
 
-Estos valores la spec manda sacarlos de SVG que no venían en el paquete, o los marca como no definidos. No los inventé como si fueran de la lámina:
+Los SVG de `v16/pantallas` y `v16/temas/svg` llegaron después. De ahí salió:
 
-- Máscara exacta de `Matriz_puntos` y forma interna de `Colonia_espacial`. Hay una retícula de paso 12 pt y una silueta de módulos. Comentario en `FondoVivo.tsx`.
-- Las 12 líneas hexadecimales de `Flujo_codigo` (el SVG no está). El desplazamiento de 108·φ y la fuente sí.
-- Ratio de ascenso de cada fuente (`Linea.tsx`). El `line-height` de la spec no existe: solo hay baselines.
+- La máscara `Matriz_puntos`: un solo path, el mismo en las 22 láminas. Está en `src/ui/extraido/matriz.json`. La opacidad sigue siendo 0,18 / 0,20 / 0,12 según la pantalla.
+- `Colonia_espacial`: cápsula, tapas, alas y faro naranja, con el `transform` de 01 y de 03.
+- `Flujo_codigo`: las 71 líneas de 4 caracteres de cada lámina, con su color. Al cambiar de tema se remapea el rol (tenue, flujo, ámbar, magenta). El desplazamiento sigue siendo 108·φ.
+- Estrellas: el grupo `Estrellas` de cada SVG, escrito de nuevo en `assets/backgrounds/estrellas/`. Ya no entran el orbe ni los cráteres que se habían colado en el JSON.
+- Marcos de rombo, cinta derecha y trama del pie, con los trazos del SVG de 01.
+- v8: los 30 rayos de `Rayos`. v10: las dos grúas y el travesaño de `Bahia_gruas`, más la tabla de cinco misiones. v11: el mosaico 2×2.
+
+## Qué sigue sin estar al píxel
+
+- Ratio de ascenso de cada fuente (`Linea.tsx`). La spec no da `line-height`, solo baselines.
 - Rango mínimo y máximo del slider de texto. Se conserva el tope 0,85–1,45 que ya tenía el proyecto.
-- Cuenta atrás de M-01: la lámina dice `T-05D 21H` y también «28 NOV · 12:00». Con el reloj de práctica (23 NOV, 15:00) esas dos cifras no cuadran. Se muestra el texto de la lámina (`misionVista.ts`).
-- Arranque de Ajustes: la lámina 11 pinta «Texto grande» y «Reducir efectos» en ON. Encenderlos al abrir ocultaría las animaciones del resto de láminas. El arranque deja los efectos visibles y la escala del slider en 120 %. Los interruptores guardan el valor de verdad.
-- Las pantallas de tema v8–v12 enseñan su paleta, su túnel y la barra correcta, con menos detalle de grúas, rayos y mosaico que el SVG.
-- El editor y el arsenal usan las medidas y los textos de la lámina. Algunas teclas se dibujan con un rectángulo en lugar del path de chaflán exacto de cada tecla.
+- Cuenta atrás de M-01: la lámina dice `T-05D 21H` y también «28 NOV · 12:00». Con el reloj de práctica (23 NOV, 15:00) esas dos cifras no cuadran. Se muestra el texto de la lámina.
+- Arranque de Ajustes: la lámina 11 pinta «Texto grande» y «Reducir efectos» en ON. El arranque deja los efectos visibles para que la cabina no abra quieta. La escala del slider es 120 %.
+- Los inicios v8–v12 tienen rayos, grúas, tabla y mosaico, pero no cada rótulo, corchete y píldora de navegación del SVG. La barra sigue siendo INICIO · MISIONES · HANGAR · PERFIL.
+- La franja de peligro de la bahía oliva es un rectángulo naranja. El patrón `hazP` del SVG no está repetido diente a diente.
+- El planeta es un degradado simplificado, no el grupo `Planeta` completo (nubes y terminador).
+- Algunas teclas del editor son rectángulos, no el path de chaflán de cada tecla. «RESTABLECER» cabe justo en su caja.
 
 ## Decisiones v16.1
 

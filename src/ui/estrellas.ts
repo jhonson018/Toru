@@ -1,5 +1,5 @@
 /**
- * Coordenadas de estrellas exportadas de cada lámina.
+ * Coordenadas de estrellas del grupo `Estrellas` de cada SVG v16.
  * No hay fórmula: cada pantalla trae su lista en pt.
  */
 

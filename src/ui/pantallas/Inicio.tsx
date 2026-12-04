@@ -13,6 +13,7 @@ import { Foto } from '@/ui/Foto';
 import { Lienzo } from '@/ui/Lienzo';
 import { Linea } from '@/ui/Linea';
 import { colorPrioridad, cuentaAtras, energia, hechos } from '@/ui/misionVista';
+import { TemasInicio } from '@/ui/pantallas/TemasInicio';
 import { Tunel } from '@/ui/Tunel';
 
 /**
@@ -50,7 +51,7 @@ export function PantallaInicio() {
   if (tema.id !== 'visor') {
     return (
       <Lienzo id={fondo} mfd={1} ocultarNav>
-        <InicioTema mision={mision} fondo={fondo} />
+        <TemasInicio fondo={fondo} />
         <Navegacion cromo={tema.cromo} activa="inicio" estilo={tema.cromo.nav} />
       </Lienzo>
     );
@@ -420,53 +421,6 @@ function EstadoPiloto() {
       <Linea x={330} y={726} familia="T800" tam={12.5} color={c.cian}>
         {piloto.xp.toLocaleString('es-ES')}
       </Linea>
-    </>
-  );
-}
-
-function InicioTema({ mision, fondo }: { mision: Mision | undefined; fondo: IdFondo }) {
-  const tema = useTema();
-  const c = tema.cromo;
-  const pct = mision ? energia(mision) : 67;
-  return (
-    <>
-      {fondo === 'v8' || fondo === 'v9' || fondo === 'v11' || fondo === 'v12' ? (
-        <Tunel
-          cx={fondo === 'v9' ? 290 : fondo === 'v11' ? 260 : 205}
-          cy={fondo === 'v9' ? 380 : fondo === 'v11' ? 220 : 300}
-          r0={fondo === 'v11' ? 29.6 : fondo === 'v12' ? 28.2 : 34.9}
-          opacidad={1}
-          cromo={c}
-          reducir={tema.reducirEfectos}
-          clip={{ x: 0, y: 40, w: 390, h: 520 }}
-        />
-      ) : null}
-      <Foto
-        x={fondo === 'v9' ? 150 : 20}
-        y={fondo === 'v11' ? 40 : 90}
-        w={fondo === 'v9' ? 240 : 340}
-        h={360}
-      />
-      <Linea x={78} y={64} familia="M" tam={8.5} ls={1.4} color={c.apagado}>
-        PILOTO // UNIDAD 07
-      </Linea>
-      <Linea x={78} y={85} familia="T800" tam={15} ls={1} color={c.texto}>
-        YJ-07 HALCÓN
-      </Linea>
-      <Linea x={34} y={506} familia="T700" tam={14} ls={1.5} color={c.texto}>
-        MISIONES ACTIVAS
-      </Linea>
-      <Panel x={28} y={530} w={334} h={70} cromo={c} borde={c.cian} corte={11} forma={c.forma} hi />
-      <Linea x={40} y={556} familia="B700" tam={15} color={c.texto} ancho={220}>
-        {mision?.nombre ?? 'Entregar etiquetas Edén Botánico'}
-      </Linea>
-      <Linea x={360} y={556} familia="T800" tam={14} color={c.cian} align="end">
-        {`${pct}%`}
-      </Linea>
-      <Linea x={40} y={578} familia="M" tam={7.5} color={c.apagado}>
-        {mision ? `${formatoLimite(mision.limite)}  ·  ${cuentaAtras(mision)}` : '25 NOV · 18:00'}
-      </Linea>
-      <EstadoPiloto />
     </>
   );
 }

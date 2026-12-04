@@ -1,0 +1,14 @@
+---
+description: La lámina v16.1 manda. No se borran animaciones ni funciones al editar.
+alwaysApply: true
+---
+
+La interfaz de Toru sigue `docs/diseno/` (diseño v16 y decisiones v16.1). Si un número de esa spec y una captura se contradicen, gana el número. Las decisiones v16.1 pisan el SVG original.
+
+- No borres animaciones, sonidos, háptica, estados (activo, pulsado, deshabilitado) ni rutas al «limpiar» o al retocar una pantalla. Si un cambio las rompe, restáuralas en el mismo cambio.
+- No sustituyas el mecha, las armas ni el ensamble por cajas, tintas o dibujos nuevos. Usa los archivos de `assets/mecha/`. El tema no recolorea el mecha.
+- El fondo se dibuja en vivo con la fase de 5 s (`src/ui/FondoVivo.tsx`, `src/ui/Tunel.tsx`). No pongas los MP4 ni los GIF como fondo de producción.
+- Textos de la interfaz en español, literales, con las mayúsculas de la lámina. No hay login.
+- La única puerta al 3D sigue siendo `HangarView`. Las pantallas no importan Three.js.
+- «Reducir efectos» apaga glitch, barrido, partículas, LEDs y el avance del túnel. No apagues el LOCK, la fanfarria ni los errores.
+- Si un valor no está en la spec, no lo inventes: deja el que ya había y comenta `// no definido en v16`.

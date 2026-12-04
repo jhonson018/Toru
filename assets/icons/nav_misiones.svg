@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 764 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Extraído de las pantallas v16. currentColor: usa el acento del tema (#7FD8FF en VISOR). El mecha no se recolorea. -->
+  <circle cx="114" cy="778" r="9" stroke-width="1.5"/><circle cx="114" cy="778" r="3.5" stroke-width="1.5"/><path d="M114 765V771M114 785V791M101 778H107M121 778H127" stroke-width="1.5"/>
+</svg>

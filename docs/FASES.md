@@ -1,38 +1,58 @@
-# Toru · las 5 fases
+# Toru · las 9 fases
 
-La app se reconstruye desde cero, fiel al diseño **v16.1** («MISIÓN // Línea YJ»). El lienzo es **390×844 pt**. Los textos van en español. No hay login: se abre en INICIO.
+El detalle, las reglas de juego y el modelo de datos están en [`DEFINICION_PROYECTO.md`](DEFINICION_PROYECTO.md). La spec visual está en [`diseno/`](diseno/). Se trabaja una fase a la vez.
 
-La spec completa está en `docs/diseno/`. Los SVG de referencia (no entran al bundle) están en `docs/diseno/svg/`. Los assets de producción están en `assets/`.
+La fase 7 depende de un modelo 3D original que hoy no existe. Si se retrasa, la fase 8 puede pulir el hangar 2D y la 9 puede publicarse sin el 3D.
 
-## 1 · Base (esta fase)
+```mermaid
+flowchart LR
+  f1["1 · Base"] --> f2["2 · Datos, Supabase e i18n"]
+  f2 --> f3["3 · Inicio, Misiones y bienvenida"]
+  f3 --> f4["4 · Notificaciones"]
+  f3 --> f5["5 · Hangar 2D"]
+  f3 --> f6["6 · Perfil y ajustes"]
+  f5 -.-> f7["7 · Hangar 3D"]
+  f4 --> f8["8 · Calidad, CI y pulido"]
+  f5 --> f8
+  f6 --> f8
+  f7 -.-> f8
+  f8 --> f9["9 · Android y demo web"]
+```
 
-Lo que tiene que quedar de pie antes de dibujar pantallas:
+## 1 · Base
 
-- Proyecto Expo con Expo Router, TypeScript estricto, Zustand, Reanimated, Skia, `react-native-svg`, `expo-image`, `expo-haptics` y `expo-audio`.
-- Tokens de los 6 temas (VISOR, HIELO, ÁMBAR, OLIVA, VIOLETA, ORO) y el ajuste «reducir efectos».
-- Fondo vivo en Skia: espacio, rejilla, estrellas, planeta con nubes y terminador, colonia, rombos, matriz de puntos, polvo, barrido, las 71 líneas de código de cada pantalla, cinta derecha, trama del pie y el túnel donde la pantalla lo lleva.
-- Piezas: panel, botón y tecla con chaflán; cabecera; barras de progreso y de energía; barra INICIO · MISIONES · HANGAR · PERFIL.
-- Estados activo, pulsado y deshabilitado. Pulsado: +1,+1 pt, sin brillo, vuelve en 80 ms. Deshabilitado: opacidad 0,70, borde tenue, sin brillo, no se toca y no suena.
-- Cuatro rutas de pestaña con el cascarón (fondo, cabecera y barra) y el catálogo en `/dev/catalogo`.
+Cascarón: proyecto Expo, 6 temas, fondo vivo en Skia, piezas con chaflán, sonido y háptica. Abre en INICIO. Catálogo en `/dev/catalogo`. Entregada en el PR #3. Siguen fuera de esta fase la barra de estado, el emblema, los diales, el glitch y el tono de −3 semitonos: se cierran en las fases 3 y 8.
 
-## 2 · Inicio y Misiones
+## 2 · Datos, Supabase e i18n
 
-Pantallas 01, 02 (y 02b, 02c, 02d), 03 Nueva misión y 04 Misión completada.
+Sesión anónima al arrancar, sin pantalla de login. Esquema nuevo con RLS por `auth.uid()`, caché local y sincronización, «Vincular correo» (enlace mágico). Motor de reglas de XP, niveles, racha y piezas, con pruebas. Archivos de idioma `es` y `en`.
 
-Entran el carrusel, los chips, el marco fijado, las señalizaciones, la consola que teclea y el glitch de 8 fotogramas al cambiar de pantalla. El botón central «NUEVA MISIÓN» abre la 03. Si el tema no es VISOR, Inicio usa el diseño de ese tema (v8–v12); el resto de pantallas conserva la estructura v7 con la paleta nueva.
+Listo cuando reinstalas, se crea la sesión sin un login, los datos escritos sin red llegan a Supabase al reconectar, un correo vinculado se ve en otro dispositivo y un texto nuevo solo se añade en los archivos de locale.
 
-## 3 · Hangar, Unidad y editor
+## 3 · Inicio, Misiones y la bienvenida
 
-Pantallas 05 Hangar, 06 Unidad completa, 07 Editor de 11 teclas (la 11.ª es ALAS) y 08 / 08b Arsenal.
+Bienvenida (nombre e indicativo; no es un login) y pantallas 01 a 04, con 02b/c/d. Carrusel, consola, marco fijado, glitch, barra de estado, emblema y diales. Estados vacío, vencida y error. Textos desde i18n.
 
-El mecha es el WebP real (`assets/mecha/`). El tema no lo tiñe. El ensamble son las 21 piezas (P01–P21 y C00–C21), con la curva ease-back del diseño. El botón bloqueado de 08b usa el estado deshabilitado, con candado.
+## 4 · Notificaciones
 
-## 4 · Perfil, temas y el resto
+Avisos de fecha límite y de racha con expo-notifications. El permiso se pide dentro de la app. Interruptores en Ajustes. Hace falta un build de desarrollo de EAS: Expo Go no basta. El horario exacto se propone en esta fase.
 
-Pantallas 10 Perfil, 09 Tema, 09b vista previa y 11 Ajustes.
+## 5 · Hangar 2D
 
-Aquí se persisten los ajustes (texto grande, alto contraste, reducir efectos, háptica y volumen). La clave de almacenamiento no está definida en v16: se elige una y se documenta en ese momento. Alto contraste deja el fondo en `#000000`.
+Pantallas 05, 06, 07 (11 teclas; la 11.ª es ALAS), 08 y 08b. Ensamble de 21 piezas en 2D. `HangarView` aislado. Desbloqueos por NIVEL DE HANGAR. Los WebP no se tiñen. GIRAR, de momento, alterna héroe y espalda. No depende del modelo 3D.
 
-## 5 · Pulido al píxel
+## 6 · Perfil y ajustes
 
-Comparar cada pantalla, a 390×844, contra el SVG de `docs/diseno/svg/`. Cerrar medidas, baselines y brillos. No se añaden pantallas nuevas. Lo que siga «no definido en v16» se lista, no se inventa.
+Pantallas 10, 09, 09b y 11. Selector de idioma, «Vincular correo», interruptores de notificaciones, calendario de racha e insignias. Diseños de Inicio por tema (HIELO, ÁMBAR, OLIVA, VIOLETA, ORO) si no entraron antes. Alto contraste = `#000000`. Puede ir en paralelo a las fases 4 y 5.
+
+## 7 · Hangar 3D
+
+Sustituir el visor 2D por un modelo glTF/GLB original dentro de `HangarView`: GIRAR 360°, arrastrar y pellizcar. El resto de la app no se reescribe. Si el modelo no está, esta fase se aplaza y no bloquea la 8 ni la 9.
+
+## 8 · Calidad, CI y pulido
+
+GitHub Actions (typecheck, lint, tests). Capturas a 390×844 frente a los SVG. Medidas, baselines y brillos. Etiquetas largas en español, inglés y una muestra en alemán. Medición de Skia en el teléfono más modesto. Lista de «no definido en v16», sin inventar.
+
+## 9 · Build de Android y demo web
+
+Identificadores Android, `eas.json` de producción, icono y splash, build firmado, demo web y política de privacidad en español e inglés. Las cuentas de las tiendas se deciden al final. iOS espera a la cuenta de Apple. Sin analítica.

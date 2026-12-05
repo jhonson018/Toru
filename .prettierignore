@@ -5,3 +5,6 @@ package-lock.json
 assets
 coverage
 supabase
+docs/diseno
+public
+.cursor

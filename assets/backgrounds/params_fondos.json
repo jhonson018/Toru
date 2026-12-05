@@ -1,0 +1,209 @@
+{
+  "loop_s": 5,
+  "fase": "phi = t/5; periodica en [0,1]",
+  "lienzo_pt": [
+    390,
+    844
+  ],
+  "nota": "Los fondos son procedurales. En la app se dibujan en vivo (Skia / Reanimated / CustomPainter). No uses los MP4/GIF como fondo de producción: son previsualización. El tema recolorea c1/c2 de los efectos, NUNCA el mecha.",
+  "temas_c1_c2": {
+    "v7_VISOR": {
+      "c1": "#7FD8FF",
+      "c2": "#FF2E88"
+    },
+    "v8_HIELO": {
+      "c1": "#BFEFFF",
+      "c2": "#7FD8FF"
+    },
+    "v9_AMBAR": {
+      "c1": "#FFB547",
+      "c2": "#FF5A3C"
+    },
+    "v10_OLIVA": {
+      "c1": "#9BC46A",
+      "c2": "#E8D27A"
+    },
+    "v11_VIOLETA": {
+      "c1": "#B48CFF",
+      "c2": "#FF2E88"
+    },
+    "v12_ORO": {
+      "c1": "#FFD36B",
+      "c2": "#FFFFFF"
+    }
+  },
+  "rejilla": {
+    "paso_px": 36,
+    "grosor_px": 1.2,
+    "color": "c1",
+    "opacidad_base": 0.035,
+    "onda": {
+      "sigma_px": 150,
+      "pico_opacidad_extra": 0.075,
+      "direccion": "arriba_a_abajo",
+      "una_vez_por_bucle": true
+    }
+  },
+  "estrellas": {
+    "deriva_px": {
+      "x": "3*sin(2*pi*phi)",
+      "y": "2*cos(2*pi*phi)"
+    },
+    "titileo": "alpha * (0.6 + 0.4*sin(4*pi*phi + fase))",
+    "celdas_fase_px": 26,
+    "archivos": "backgrounds/estrellas/*.json"
+  },
+  "paralaje_astros": {
+    "x_px": "6*sin(2*pi*phi)",
+    "y_px": "3*sin(2*pi*phi + 1)",
+    "giroscopio_max_px": 8
+  },
+  "rombos_matriz": {
+    "opacidad": "alpha * (0.72 + 0.28*sin(2*pi*phi))"
+  },
+  "polvo": {
+    "n": 56,
+    "radio_px": [
+      0.8,
+      2.4
+    ],
+    "colores": {
+      "c1": 0.7,
+      "c2": 0.3
+    },
+    "subida_px": [
+      80,
+      220
+    ],
+    "vaiven_x_px": 10,
+    "opacidad": "0.55 * sin(pi * vida)"
+  },
+  "barrido": {
+    "sigma_px": 70,
+    "opacidad_banda": 0.07,
+    "linea_px": 1.5,
+    "linea_opacidad": 0.16,
+    "direccion": "arriba_a_abajo"
+  },
+  "flujo_codigo": {
+    "fuente": "Share Tech Mono",
+    "tamano_u": 5.8,
+    "interlineado_u": 9,
+    "lineas_ciclo": 12,
+    "desplazamiento_u_por_bucle": 108,
+    "offset": "108*phi",
+    "fade_lineas": 4,
+    "fade_u": 36,
+    "continuo": true
+  },
+  "leds": {
+    "n": 13,
+    "lado_px": 4,
+    "resplandor_px": 1.6,
+    "color": "c2 (c1 en tema ORO)",
+    "encendido": "sin(2*pi*(k*phi + fase)) > 0.35",
+    "k": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "tipo": "step_sin_transicion"
+  },
+  "tunel_anillos": {
+    "pantallas": [
+      "01",
+      "04",
+      "06",
+      "07",
+      "09b",
+      "temas v7 v8 v9 v11 v12"
+    ],
+    "sin_tunel": [
+      "v10_OLIVA"
+    ],
+    "anillos": 10,
+    "q": 1.25,
+    "dientes": 36,
+    "corona_exterior": [
+      "R",
+      "0.9R"
+    ],
+    "corona_interior": [
+      "0.80R",
+      "0.735R"
+    ],
+    "posicion": "s = i + phi",
+    "radio": "R = R0 * q^s",
+    "giro_rad_por_anillo": 0.11,
+    "aparicion": "alpha = smoothstep((s+1)/1.3) * (1 - smoothstep((s - 8.3)/1.7))",
+    "luces_persecucion": {
+      "segmentos": 3,
+      "angulo": "2*pi*(phi + h/3) + 2*pi*0.37*s",
+      "ancho_rad": 0.28,
+      "color": "mezcla 45% trazo + 55% blanco",
+      "opacidad": "min(1, 3.2*op_grupo) * 0.8"
+    },
+    "pulso": {
+      "centro": "p = -2.5 + 14*phi",
+      "sigma": 0.75,
+      "trazo_hasta": 1.0
+    },
+    "opacidad_grupo_ejemplo": {
+      "06": 0.22,
+      "07": [
+        0.18,
+        0.16
+      ],
+      "hangar_v7": 0.3,
+      "09b": 1.0
+    },
+    "reducir_efectos": "anillos quietos en phi=0, sin persecucion ni pulso",
+    "nota_lottie": "Lottie no es viable para el tunel procedural (10 anillos con q^s, dientes y luces). Dibujar en Skia/CustomPainter o Rive."
+  },
+  "destello_diagonal": {
+    "pantallas": [
+      "01",
+      "05"
+    ],
+    "angulo_aprox_deg": 60,
+    "sigma_px": 60,
+    "opacidad": 0.09,
+    "mascara": "solo paneles",
+    "una_vez_por_bucle": true
+  },
+  "reducir_efectos": {
+    "desactiva": [
+      "particulas",
+      "barrido",
+      "destello",
+      "paralaje",
+      "deriva_titileo_estrellas",
+      "codigo",
+      "leds",
+      "avance_tunel",
+      "persecucion",
+      "pulso"
+    ],
+    "queda": "rejilla que respira 0.015–0.045 de opacidad, periodo 5 s",
+    "alto_contraste": "fondo plano #000000, sin capa animada",
+    "bateria": "15 fps o congelar en phi=0",
+    "ejemplo": "animations/11_ajustes_reducido.mp4"
+  },
+  "ensamble": {
+    "piezas": 21,
+    "fps": 30,
+    "fotogramas": 237,
+    "duracion_s": 7.9,
+    "ease_back_overshoot": 1.06,
+    "overshoot_en_t": 0.72,
+    "pasos": "mecha/ensamble/pasos.json",
+    "stills_C": "mecha/ensamble/C00.webp … C21.webp (estado acumulado)",
+    "stills_P": "mecha/ensamble/P01.webp … P21.webp (pieza suelta)",
+    "preview": [
+      "animations/ensamble_halcon.gif",
+      "animations/ensamble_halcon.mp4"
+    ],
+    "nota_lottie": "Lottie no se genera: cada pieza es arte raster distinto. Anima las 21 piezas en Reanimated a partir de los stills P/C."
+  }
+}

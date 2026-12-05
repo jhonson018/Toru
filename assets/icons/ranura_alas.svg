@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 534 65.2 34" width="65.2" height="34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Extraído de las pantallas v16. currentColor: usa el acento del tema (#7FD8FF en VISOR). El mecha no se recolorea. -->
+  <path d="M40 534 H99.2 V562 L93.2 568 H34 V540 Z" fill="#7FD8FF" fill-opacity="0.16" stroke="#7FD8FF" stroke-width="1"/>
+  <text x="66.6" y="556" font-family="Orbitron, sans-serif" font-size="8" font-weight="700" fill="#7FD8FF" text-anchor="middle" letter-spacing="0.6" stroke="none">ALAS</text>
+</svg>

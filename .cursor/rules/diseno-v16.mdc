@@ -1,0 +1,14 @@
+---
+description: Reglas del diseño v16.1 de Toru. No se negocian.
+alwaysApply: true
+---
+
+- No quites animaciones ni piezas que ya existen. Si una fase todavía no las muestra en una pantalla, el código se queda.
+- No redibujes los assets. El mecha, los iconos, los fondos y los sonidos salen de `assets/`. No los regeneres con IA ni con cajas de color.
+- El tema nunca recolorea ni tiñe el mecha. Nada de `tintColor` sobre unidades, armas, piezas o calcas.
+- No inventes medidas, colores, textos ni tiempos que la spec marca como «no definido en v16». Si falta un valor, déjalo señalado y avisa.
+- Los textos de la interfaz van en español, con las mayúsculas del diseño. No uses `textTransform` para simularlas.
+- La app abre en INICIO. No hay pantalla de login, registro ni recuperación.
+- La barra tiene exactamente cuatro pestañas: INICIO, MISIONES, HANGAR y PERFIL. No vuelvas a poner OBJETIVOS.
+- No uses IP de Gundam ni fotos de gunpla.
+- La spec está en `docs/diseno/`. Si un número del prompt y un SVG se contradicen, manda el número; las decisiones v16.1 mandan sobre el SVG.

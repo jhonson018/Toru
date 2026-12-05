@@ -42,3 +42,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Skia lo copia postinstall desde canvaskit-wasm
+/public/canvaskit.wasm

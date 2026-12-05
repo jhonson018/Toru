@@ -1,70 +1,56 @@
-import 'react-native-gesture-handler';
-
-import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { GestureRoot } from '@/components/GestureRoot';
-import { LoadingView } from '@/components/LoadingView';
-import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
-import { queryClient } from '@/lib/query-client';
-import { isSupabaseConfigured } from '@/lib/supabase/client';
-import { useToruFonts } from '@/theme/fonts';
-import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+import { prepararAudio } from '../src/feedback/retroalimentacion';
+import { MAPA_FUENTES } from '../src/tema/fuentes';
+import { TEMAS, type IdTema } from '../src/tema/temas';
+import { useTema, useTienda } from '../src/tema/tienda';
 
-/**
- * Expo Router convierte cada archivo de esta carpeta en una pantalla.
- * Los paréntesis de (auth) y (app) agrupan rutas sin aparecer en la URL:
- * (auth)/login.tsx se abre en /login.
- *
- * Este archivo envuelve todas las pantallas con el tema, la caché de datos
- * y la sesión. No pinta una pantalla propia.
- */
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
-void SplashScreen.preventAutoHideAsync();
-
-export default function RootLayout() {
-  return (
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <RootShell />
-        </AuthProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
-  );
-}
-
-function RootShell() {
-  const theme = useTheme();
-  const { isLoading } = useAuth();
-  const fontsLoaded = useToruFonts();
+export default function Raiz() {
+  const tema = useTema();
+  const elegirTema = useTienda((s) => s.elegirTema);
+  const ponerReducir = useTienda((s) => s.ponerReducirEfectos);
+  const [fuentes] = useFonts(MAPA_FUENTES);
 
   useEffect(() => {
-    if (fontsLoaded && (!isSupabaseConfigured || !isLoading)) {
-      void SplashScreen.hideAsync();
+    if (Platform.OS !== 'web') return;
+    const params = new URLSearchParams(window.location.search);
+    const pedido = params.get('tema');
+    if (pedido && pedido in TEMAS) elegirTema(pedido as IdTema);
+    if (params.get('reducir') === '1') ponerReducir(true);
+  }, [elegirTema, ponerReducir]);
+
+  useEffect(() => {
+    if (fuentes) {
+      SplashScreen.hideAsync().catch(() => {});
+      void prepararAudio();
     }
-  }, [fontsLoaded, isLoading]);
+  }, [fuentes]);
+
+  if (!fuentes) {
+    return <View style={{ flex: 1, backgroundColor: tema.fondo }} />;
+  }
 
   return (
-    <GestureRoot style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <StatusBar style={theme.statusBar} />
-      {!fontsLoaded ? null : isLoading ? (
-        <LoadingView label="Comprobando la sesión…" fill />
-      ) : (
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.colors.background },
-          }}
-        >
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(app)" />
-          <Stack.Screen name="nueva-contrasena" />
-        </Stack>
-      )}
-    </GestureRoot>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: tema.fondo }}>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'none',
+          contentStyle: { backgroundColor: tema.fondo },
+        }}
+      >
+        <Stack.Screen name="(pestanas)" />
+        <Stack.Screen name="dev/catalogo" />
+      </Stack>
+    </GestureHandlerRootView>
   );
 }
